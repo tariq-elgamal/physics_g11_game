@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Physics Grade 11 – Revision Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg: #f0f4ff;
+  --bg2: #e8f0fe;
+  --white: #ffffff;
+  --card: #ffffff;
+  --border: #dde4f5;
+  --p1: #6c63ff;   /* purple */
+  --p2: #4f46e5;
+  --teal: #0ea5e9;
+  --teal2: #06b6d4;
+  --orange: #f97316;
+  --pink: #ec4899;
+  --green: #10b981;
+  --green2: #059669;
+  --red: #ef4444;
+  --gold: #f59e0b;
+  --gold2: #d97706;
+  --text: #1e293b;
+  --text2: #334155;
+  --muted: #64748b;
+  --radius: 18px;
+  --shadow: 0 4px 20px rgba(108,99,255,.12);
+  --shadow-lg: 0 8px 40px rgba(108,99,255,.18);
+}
+
+body{
+  font-family:'Nunito',sans-serif;
+  background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 50%, #fdf2ff 100%);
+  background-attachment: fixed;
+  color:var(--text);
+  min-height:100vh;
+  display:flex;flex-direction:column;align-items:center;
+}
+
+/* ── ANIMATED BG BLOBS ── */
+body::before{
+  content:'';
+  position:fixed;top:-200px;right:-200px;
+  width:600px;height:600px;
+  background:radial-gradient(circle,rgba(108,99,255,.12) 0%,transparent 70%);
+  border-radius:50%;pointer-events:none;z-index:0;
+  animation:blob1 8s ease-in-out infinite;
+}
+body::after{
+  content:'';
+  position:fixed;bottom:-150px;left:-150px;
+  width:500px;height:500px;
+  background:radial-gradient(circle,rgba(14,165,233,.1) 0%,transparent 70%);
+  border-radius:50%;pointer-events:none;z-index:0;
+  animation:blob2 10s ease-in-out infinite;
+}
+@keyframes blob1{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(-30px,20px) scale(1.05);}}
+@keyframes blob2{0%,100%{transform:translate(0,0) scale(1);}50%{transform:translate(20px,-25px) scale(1.08);}}
+
+/* ── HEADER ── */
+header{
+  width:100%;
+  background:linear-gradient(135deg,var(--p1) 0%,#8b5cf6 50%,var(--teal) 100%);
+  padding:22px 24px 18px;
+  text-align:center;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 4px 24px rgba(108,99,255,.35);
+}
+.header-particles{position:absolute;inset:0;overflow:hidden;pointer-events:none;}
+.header-particles span{
+  position:absolute;border-radius:50%;
+  animation:particle-float 4s ease-in-out infinite;
+  opacity:.4;
+}
+.school-tag{font-size:11px;letter-spacing:1.5px;color:rgba(255,255,255,.8);text-transform:uppercase;margin-bottom:6px;font-weight:700;}
+header h1{
+  font-family:'Poppins',sans-serif;font-size:26px;font-weight:800;
+  color:#fff;
+  text-shadow:0 2px 12px rgba(0,0,0,.2);
+  letter-spacing:.5px;
+}
+.h1-atom{display:inline-block;animation:spin 6s linear infinite;margin-right:6px;}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.hdr-sub{font-size:13px;color:rgba(255,255,255,.85);margin-top:5px;font-weight:600;}
+.hdr-badges{display:flex;justify-content:center;gap:8px;margin-top:10px;flex-wrap:wrap;}
+.hdr-badge{
+  background:rgba(255,255,255,.2);backdrop-filter:blur(6px);
+  border:1px solid rgba(255,255,255,.3);
+  border-radius:50px;padding:4px 14px;
+  font-size:11px;font-weight:700;color:#fff;letter-spacing:.5px;
+}
+
+/* ── OVERALL PROGRESS ── */
+.overall-bar{width:100%;max-width:940px;padding:16px 16px 0;position:relative;z-index:1;}
+.ob-inner{
+  background:var(--white);
+  border-radius:50px;
+  padding:12px 22px;
+  display:flex;align-items:center;gap:16px;
+  box-shadow:var(--shadow);
+  border:2px solid var(--border);
+}
+.ob-icon{font-size:20px;}
+.ob-label{font-size:13px;color:var(--muted);font-weight:700;}
+.ob-track{flex:1;height:10px;background:#e8ecf5;border-radius:999px;overflow:hidden;}
+.ob-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--p1),var(--pink),var(--orange));
+  border-radius:999px;transition:width .6s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 0 8px rgba(108,99,255,.4);
+}
+.ob-val{font-family:'Poppins',sans-serif;font-size:15px;font-weight:800;color:var(--p1);min-width:55px;text-align:right;}
+
+/* ── TABS ── */
+.tabs-wrap{width:100%;max-width:940px;padding:16px 16px 0;overflow-x:auto;white-space:nowrap;position:relative;z-index:1;}
+.tabs-wrap::-webkit-scrollbar{height:0;}
+.tabs{display:inline-flex;gap:6px;background:var(--white);border-radius:50px;padding:6px;box-shadow:var(--shadow);border:2px solid var(--border);}
+.tab{
+  padding:9px 16px;border-radius:50px;
+  font-size:13px;font-weight:800;cursor:pointer;
+  transition:all .2s cubic-bezier(.34,1.56,.64,1);
+  color:var(--muted);border:none;background:none;white-space:nowrap;
+}
+.tab:hover{color:var(--p1);background:#f0f0ff;}
+.tab.active{
+  background:linear-gradient(135deg,var(--p1),#8b5cf6);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(108,99,255,.4);
+  transform:translateY(-1px);
+}
+.tab .badge{
+  display:inline-block;margin-left:5px;font-size:10px;
+  background:rgba(255,255,255,.25);border-radius:50px;padding:1px 7px;
+}
+.tab:not(.active) .badge{background:#f0f4ff;color:var(--muted);}
+.tab.done{background:linear-gradient(135deg,var(--green),#34d399)!important;color:#fff!important;box-shadow:0 4px 14px rgba(16,185,129,.35)!important;}
+.tab.done .badge{background:rgba(255,255,255,.3)!important;color:#fff!important;}
+
+/* ── MAIN ── */
+.main{width:100%;max-width:940px;padding:20px 16px 70px;position:relative;z-index:1;}
+
+/* ── SECTION PANELS ── */
+.section-panel{display:none;}
+.section-panel.active{display:block;animation:fadeUp .35s cubic-bezier(.34,1.56,.64,1);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{
+  display:flex;align-items:center;gap:16px;
+  margin-bottom:22px;padding:20px 24px;
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  border:2px solid transparent;
+  color:var(--white);
+  position:relative;overflow:hidden;
+}
+.sec-hdr::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:130px;height:130px;border-radius:50%;
+  background:rgba(255,255,255,.12);
+}
+.sec-hdr::after{
+  content:'';position:absolute;bottom:-30px;right:60px;
+  width:80px;height:80px;border-radius:50%;
+  background:rgba(255,255,255,.08);
+}
+.sec-hdr.s0{background:linear-gradient(135deg,#6c63ff,#8b5cf6);}
+.sec-hdr.s1{background:linear-gradient(135deg,#0ea5e9,#06b6d4);}
+.sec-hdr.s2{background:linear-gradient(135deg,#ec4899,#f43f5e);}
+.sec-hdr.s3{background:linear-gradient(135deg,#f97316,#f59e0b);}
+.sec-hdr.s4{background:linear-gradient(135deg,#10b981,#34d399);}
+.sec-hdr.s5{background:linear-gradient(135deg,#8b5cf6,#ec4899);}
+.sec-icon{
+  width:52px;height:52px;border-radius:14px;
+  background:rgba(255,255,255,.25);
+  display:flex;align-items:center;justify-content:center;
+  font-size:26px;flex-shrink:0;
+  box-shadow:0 4px 12px rgba(0,0,0,.1);
+}
+.sec-hdr h2{font-family:'Poppins',sans-serif;font-size:17px;font-weight:800;color:#fff;}
+.sec-hdr p{font-size:13px;color:rgba(255,255,255,.85);margin-top:3px;font-weight:600;}
+.sec-progress{margin-left:auto;text-align:right;flex-shrink:0;}
+.sec-progress .score-val{
+  font-family:'Poppins',sans-serif;font-size:28px;font-weight:800;color:#fff;
+  text-shadow:0 2px 8px rgba(0,0,0,.15);line-height:1;
+}
+.sec-progress .score-lbl{font-size:11px;color:rgba(255,255,255,.8);font-weight:700;}
+
+/* ── QUESTION CARD ── */
+.q-card{
+  background:var(--white);border-radius:var(--radius);
+  padding:24px 26px;margin-bottom:14px;
+  box-shadow:var(--shadow);
+  border:2px solid var(--border);
+  transition:box-shadow .2s;
+  position:relative;overflow:hidden;
+}
+.q-card::before{
+  content:'';position:absolute;top:0;left:0;
+  width:4px;height:100%;
+  background:linear-gradient(180deg,var(--p1),var(--teal));
+  border-radius:4px 0 0 4px;
+}
+.q-card:hover{box-shadow:var(--shadow-lg);}
+.q-num{
+  display:inline-block;
+  background:linear-gradient(135deg,var(--p1),#8b5cf6);
+  color:#fff;border-radius:50px;
+  padding:3px 12px;font-size:11px;font-weight:800;
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:12px;
+}
+.q-text{font-size:16px;font-weight:700;line-height:1.65;color:var(--text);margin-bottom:18px;}
+
+/* ── OPTIONS ── */
+.opts{display:flex;flex-direction:column;gap:9px;}
+.opt{
+  display:flex;align-items:center;gap:13px;
+  padding:14px 18px;
+  background:#fafbff;border:2px solid var(--border);
+  border-radius:12px;cursor:pointer;
+  transition:all .18s cubic-bezier(.34,1.56,.64,1);
+  font-size:14px;font-weight:600;color:var(--text2);text-align:left;
+}
+.opt:hover:not(:disabled){
+  border-color:var(--p1);background:#f0f0ff;
+  transform:translateX(4px);
+  box-shadow:0 4px 14px rgba(108,99,255,.15);
+}
+.opt .let{
+  width:32px;height:32px;border-radius:50%;
+  background:#eef0fb;color:var(--p1);
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:800;flex-shrink:0;
+  transition:all .18s;
+}
+.opt:hover:not(:disabled) .let{background:var(--p1);color:#fff;}
+.opt.correct{
+  border-color:var(--green);background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+  color:var(--green2);
+  animation:correctPop .4s cubic-bezier(.34,1.56,.64,1);
+}
+.opt.correct .let{background:var(--green);color:#fff;}
+.opt.wrong{border-color:var(--red);background:#fff5f5;color:#b91c1c;}
+.opt.wrong .let{background:var(--red);color:#fff;}
+.opt:disabled{cursor:not-allowed;}
+@keyframes correctPop{0%{transform:scale(1)}50%{transform:scale(1.02)}100%{transform:scale(1)}}
+
+/* ── FEEDBACK ── */
+.feedback{
+  border-radius:12px;padding:13px 18px;
+  font-size:14px;font-weight:700;margin-top:12px;display:none;
+  animation:fadeUp .25s ease;
+}
+.feedback.correct{
+  display:block;
+  background:linear-gradient(135deg,#ecfdf5,#d1fae5);
+  border:2px solid #6ee7b7;color:var(--green2);
+}
+.feedback.wrong{
+  display:block;
+  background:#fff5f5;border:2px solid #fca5a5;color:#b91c1c;
+}
+
+/* ── NEXT BTN ── */
+.next-wrap{display:flex;justify-content:flex-end;margin-top:12px;}
+.btn-next{
+  display:none;padding:10px 22px;
+  background:linear-gradient(135deg,var(--p1),#8b5cf6);color:#fff;
+  border:none;border-radius:50px;
+  font-family:'Nunito',sans-serif;font-size:14px;font-weight:800;
+  cursor:pointer;transition:all .2s;
+  box-shadow:0 4px 14px rgba(108,99,255,.35);
+}
+.btn-next:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(108,99,255,.45);}
+.btn-next.show{display:inline-flex;align-items:center;gap:6px;}
+
+/* ── PROBLEMS ── */
+.problem-card{
+  background:var(--white);border-radius:var(--radius);
+  padding:26px;margin-bottom:18px;
+  box-shadow:var(--shadow);border:2px solid var(--border);
+  position:relative;overflow:hidden;
+}
+.problem-card::before{
+  content:'';position:absolute;top:0;left:0;
+  width:4px;height:100%;
+  background:linear-gradient(180deg,var(--orange),var(--gold));
+  border-radius:4px 0 0 4px;
+}
+.q-num.prob-num{background:linear-gradient(135deg,var(--orange),var(--gold));}
+.prob-title{font-size:15px;font-weight:800;color:var(--text);margin-bottom:8px;}
+.prob-body{font-size:14px;color:var(--text2);line-height:1.75;margin-bottom:18px;font-weight:600;}
+
+.formula-box{
+  background:linear-gradient(135deg,#fef3c7,#fde68a);
+  border:2px solid #f59e0b;border-radius:14px;
+  padding:16px 20px;margin-bottom:16px;
+  box-shadow:0 4px 14px rgba(245,158,11,.2);
+}
+.formula-label{
+  font-size:11px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--gold2);margin-bottom:8px;font-weight:800;
+}
+.formula-display{font-size:18px;font-weight:800;color:#92400e;letter-spacing:.5px;line-height:2;}
+.formula-display .slot{
+  display:inline-block;min-width:56px;height:34px;line-height:32px;
+  background:#fff;border:2px dashed #f59e0b;border-radius:8px;
+  text-align:center;font-size:14px;vertical-align:middle;
+  margin:0 3px;transition:all .2s;color:var(--orange);font-weight:800;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.05);
+}
+.formula-display .slot.drag-over{background:#fffbeb;border-color:var(--orange);transform:scale(1.05);}
+.formula-display .slot.filled{background:#ecfdf5;border-color:var(--green);border-style:solid;color:var(--green2);}
+.formula-display .slot.filled.wrong-fill{background:#fff5f5;border-color:var(--red);color:var(--red);}
+.formula-display .op{color:#b45309;margin:0 3px;font-weight:700;}
+
+.drag-hint{
+  display:flex;align-items:center;gap:8px;
+  background:#f0f4ff;border:1.5px solid var(--border);border-radius:10px;
+  padding:8px 14px;margin-bottom:12px;
+  font-size:12px;color:var(--muted);font-weight:700;
+}
+.givens-row{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:16px;}
+.given-chip{
+  padding:9px 16px;
+  background:linear-gradient(135deg,#eff6ff,#dbeafe);
+  border:2px solid #93c5fd;border-radius:10px;
+  font-size:13px;font-weight:800;color:#1d4ed8;
+  cursor:grab;user-select:none;
+  transition:all .18s cubic-bezier(.34,1.56,.64,1);
+  box-shadow:0 2px 8px rgba(59,130,246,.15);
+}
+.given-chip:hover{transform:translateY(-2px);box-shadow:0 4px 12px rgba(59,130,246,.25);}
+.given-chip:active{cursor:grabbing;transform:scale(.96);}
+.given-chip.dragging{opacity:.4;transform:scale(.95);}
+
+.calc-steps{
+  background:linear-gradient(135deg,#f0fdf4,#dcfce7);
+  border:2px solid #86efac;border-radius:12px;
+  padding:14px 18px;margin-bottom:14px;
+  font-size:14px;color:var(--green2);line-height:1.8;
+  display:none;font-weight:700;
+  box-shadow:0 4px 12px rgba(16,185,129,.15);
+}
+.calc-steps.show{display:block;animation:fadeUp .3s ease;}
+.calc-label{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:#059669;font-weight:800;margin-bottom:4px;}
+
+.prob-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:4px;}
+.prob-opt{
+  padding:13px 16px;
+  background:#fafbff;border:2px solid var(--border);border-radius:12px;
+  cursor:pointer;font-size:14px;font-weight:700;
+  transition:all .18s cubic-bezier(.34,1.56,.64,1);
+  display:flex;align-items:center;gap:10px;color:var(--text2);
+}
+.prob-opt:hover:not(:disabled){
+  border-color:var(--orange);background:#fff7ed;
+  transform:translateY(-2px);box-shadow:0 4px 14px rgba(249,115,22,.15);
+}
+.prob-opt .p-let{
+  width:30px;height:30px;border-radius:50%;
+  background:#fef3c7;color:var(--gold2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:800;flex-shrink:0;
+  transition:all .18s;
+}
+.prob-opt:hover:not(:disabled) .p-let{background:var(--orange);color:#fff;}
+.prob-opt.correct{border-color:var(--green);background:linear-gradient(135deg,#ecfdf5,#d1fae5);color:var(--green2);animation:correctPop .4s;}
+.prob-opt.correct .p-let{background:var(--green);color:#fff;}
+.prob-opt.wrong{border-color:var(--red);background:#fff5f5;color:#b91c1c;}
+.prob-opt.wrong .p-let{background:var(--red);color:#fff;}
+.prob-opt:disabled{cursor:not-allowed;}
+
+/* ── CONFETTI BURST ── */
+.burst{position:fixed;pointer-events:none;z-index:9999;}
+.burst span{
+  position:absolute;width:8px;height:8px;border-radius:50%;
+  animation:burst-fly .8s ease-out forwards;
+}
+@keyframes burst-fly{
+  0%{transform:translate(0,0) scale(1);opacity:1;}
+  100%{transform:translate(var(--tx),var(--ty)) scale(0);opacity:0;}
+}
+
+/* ── SCORE COUNTER ANIMATION ── */
+@keyframes scoreUp{0%{transform:scale(1)}50%{transform:scale(1.4)}100%{transform:scale(1)}}
+.score-pop{animation:scoreUp .4s cubic-bezier(.34,1.56,.64,1);}
+
+@media(max-width:580px){
+  .prob-opts{grid-template-columns:1fr;}
+  header h1{font-size:19px;}
+  .sec-hdr h2{font-size:14px;}
+  .formula-display{font-size:14px;}
+  .sec-hdr{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="school-tag">✦ Al-Faisaliya Private Schools – Jeddah | International Track ✦</div>
+  <h1><span class="h1-atom">⚛</span> PHYSICS GRADE 11</h1>
+  <div class="hdr-sub">🚀 Final Exam Revision Game — Term 2</div>
+  <div class="hdr-badges">
+    <span class="hdr-badge">📐 75 Questions</span>
+    <span class="hdr-badge">🧲 6 Sections</span>
+    <span class="hdr-badge">🏆 Instant Feedback</span>
+    <span class="hdr-badge">⚙️ Drag & Drop</span>
+  </div>
+</header>
+
+<div class="overall-bar">
+  <div class="ob-inner">
+    <span class="ob-icon">🎯</span>
+    <span class="ob-label">Overall Score</span>
+    <div class="ob-track"><div class="ob-fill" id="ob-fill" style="width:0%"></div></div>
+    <span class="ob-val" id="ob-val">0 / 75</span>
+  </div>
+</div>
+
+<div class="tabs-wrap">
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab(0)" id="tab0">🔬 MCQ <span class="badge" id="b0">0/20</span></button>
+    <button class="tab" onclick="switchTab(1)" id="tab1">✅ T/F <span class="badge" id="b1">0/15</span></button>
+    <button class="tab" onclick="switchTab(2)" id="tab2">📝 Fill <span class="badge" id="b2">0/10</span></button>
+    <button class="tab" onclick="switchTab(3)" id="tab3">⚙️ Problems <span class="badge" id="b3">0/10</span></button>
+    <button class="tab" onclick="switchTab(4)" id="tab4">📖 Terms <span class="badge" id="b4">0/10</span></button>
+    <button class="tab" onclick="switchTab(5)" id="tab5">💡 Open-Ended <span class="badge" id="b5">0/10</span></button>
+  </div>
+</div>
+
+<div class="main">
+
+<div class="section-panel active" id="sec0">
+  <div class="sec-hdr s0">
+    <div class="sec-icon">🔬</div>
+    <div><h2>Section 1: Multiple Choice</h2><p>Choose the correct answer • 20 marks</p></div>
+    <div class="sec-progress"><div class="score-val" id="s0-score">0</div><div class="score-lbl">/ 20 pts</div></div>
+  </div>
+  <div id="mcq-container"></div>
+</div>
+
+<div class="section-panel" id="sec1">
+  <div class="sec-hdr s1">
+    <div class="sec-icon">✅</div>
+    <div><h2>Section 2: True or False</h2><p>Decide if each statement is correct • 15 marks</p></div>
+    <div class="sec-progress"><div class="score-val" id="s1-score">0</div><div class="score-lbl">/ 15 pts</div></div>
+  </div>
+  <div id="tf-container"></div>
+</div>
+
+<div class="section-panel" id="sec2">
+  <div class="sec-hdr s2">
+    <div class="sec-icon">📝</div>
+    <div><h2>Section 3: Fill in the Blanks</h2><p>Select the correct word from options • 10 marks</p></div>
+    <div class="sec-progress"><div class="score-val" id="s2-score">0</div><div class="score-lbl">/ 10 pts</div></div>
+  </div>
+  <div id="fill-container"></div>
+</div>
+
+<div class="section-panel" id="sec3">
+  <div class="sec-hdr s3">
+    <div class="sec-icon">⚙️</div>
+    <div><h2>Section 4: Problems – Drag & Drop</h2><p>Drag values into the formula, then pick the answer • 10 marks</p></div>
+    <div class="sec-progress"><div class="score-val" id="s3-score">0</div><div class="score-lbl">/ 10 pts</div></div>
+  </div>
+  <div id="prob-container"></div>
+</div>
+
+<div class="section-panel" id="sec4">
+  <div class="sec-hdr s4">
+    <div class="sec-icon">📖</div>
+    <div><h2>Section 5: Scientific Terms</h2><p>Match each definition to the correct term • 10 marks</p></div>
+    <div class="sec-progress"><div class="score-val" id="s4-score">0</div><div class="score-lbl">/ 10 pts</div></div>
+  </div>
+  <div id="term-container"></div>
+</div>
+
+<div class="section-panel" id="sec5">
+  <div class="sec-hdr s5">
+    <div class="sec-icon">💡</div>
+    <div><h2>Section 6: Open-Ended Questions</h2><p>Choose the best scientific explanation • 10 marks</p></div>
+    <div class="sec-progress"><div class="score-val" id="s5-score">0</div><div class="score-lbl">/ 10 pts</div></div>
+  </div>
+  <div id="open-container"></div>
+</div>
+
+</div>
+
+<script>
+const MCQ_DATA = [
+  {q:"The time for one complete wave cycle is called the:", opts:["Frequency","Period","Amplitude","Wavelength"], ans:1},
+  {q:"The SI unit of pressure is the:", opts:["Newton","Joule","Pascal","Watt"], ans:2},
+  {q:"Which law states that the force on a spring is proportional to its displacement?", opts:["Newton's Law","Hooke's Law","Charles's Law","Pascal's Law"], ans:1},
+  {q:"The bending of waves at the boundary of two media is:", opts:["Reflection","Diffraction","Refraction","Interference"], ans:2},
+  {q:"According to the second law of thermodynamics, natural processes move toward greater:", opts:["Order","Entropy","Temperature","Pressure"], ans:1},
+  {q:"The buoyant force on an object depends on:", opts:["The mass of the object","The weight of fluid displaced","The color of the object","The object's temperature"], ans:1},
+  {q:"The form of energy transfer in a house heated by forced air is primarily:", opts:["Radiation","Conduction","Convection","Reflection"], ans:2},
+  {q:"The speed of a wave equals wavelength multiplied by:", opts:["Period","Amplitude","Frequency","Displacement"], ans:2},
+  {q:"Which of the following has characteristics of both transverse and longitudinal waves?", opts:["Sound wave","Surface wave","Light wave","Standing wave"], ans:1},
+  {q:"The rate of energy transfer for a wave is directly proportional to the:", opts:["Frequency","Wavelength","Square of amplitude","Period"], ans:2},
+  {q:"Pressure is defined as force divided by:", opts:["Volume","Mass","Area","Density"], ans:2},
+  {q:"A pendulum's period depends only on its:", opts:["Mass","Length","Amplitude","Color"], ans:1},
+  {q:"The number of wave cycles per second is the:", opts:["Period","Amplitude","Frequency","Speed"], ans:2},
+  {q:"When two waves occupy the same medium simultaneously, this is called:", opts:["Refraction","Reflection","Interference","Diffraction"], ans:2},
+  {q:"The specific heat of water is:", opts:["897 J/(kg·K)","2060 J/(kg·K)","4180 J/(kg·K)","385 J/(kg·K)"], ans:2},
+  {q:"What happens to gas pressure when temperature increases (constant volume)?", opts:["Decreases","Stays same","Increases","Becomes zero"], ans:2},
+  {q:"A line drawn at a right angle to a barrier is the:", opts:["Ray","Normal","Wavefront","Crest"], ans:1},
+  {q:"The potential energy stored in a spring is proportional to the square of the:", opts:["Spring constant","Mass","Displacement","Velocity"], ans:2},
+  {q:"The state of matter that has no definite shape or volume is:", opts:["Solid","Liquid","Gas","Plasma"], ans:2},
+  {q:"Which material has the highest speed of sound?", opts:["Air","Water","Lead","Glass"], ans:3},
+];
+
+const TF_DATA = [
+  {q:"The period of a pendulum depends only on its length.", ans:true},
+  {q:"Frequency is the reciprocal of the period.", ans:true},
+  {q:"The buoyant force depends on the mass of the submerged object.", ans:false, explain:"Buoyant force depends on the weight of the fluid displaced, not the object's mass."},
+  {q:"Sound travels faster in denser materials because particles are closer together.", ans:true},
+  {q:"According to Charles's Law, gas volume varies directly with Kelvin temperature.", ans:true},
+  {q:"The period of a wave is determined by the medium it travels through.", ans:false, explain:"Period (and frequency) are determined by the source, not the medium."},
+  {q:"Natural processes always move toward greater order (lower entropy).", ans:false, explain:"Natural processes move toward greater disorder — higher entropy."},
+  {q:"Surface tension is caused by cohesive forces within a liquid.", ans:true},
+  {q:"In destructive interference, a node is a point with no displacement.", ans:true},
+  {q:"A transverse wave can travel through a vacuum.", ans:true, explain:"Light (electromagnetic) waves are transverse and travel through a vacuum."},
+  {q:"The specific heat of aluminum is higher than that of copper.", ans:true, explain:"Al = 897 J/(kg·K), Cu = 385 J/(kg·K)."},
+  {q:"Pascal's principle states that pressure changes are transmitted undiminished in a fluid.", ans:true},
+  {q:"A standing wave is produced by two waves traveling in the same direction.", ans:false, explain:"Standing waves form when two waves of the same frequency travel in opposite directions."},
+  {q:"When a wave enters a new medium, its frequency changes.", ans:false, explain:"Frequency stays the same; wavelength and speed change."},
+  {q:"Simple harmonic motion results when the restoring force is proportional to displacement.", ans:true},
+];
+
+const FILL_DATA = [
+  {q:"The time for one complete wave cycle is the ___.", opts:["frequency","period","wavelength","amplitude"], ans:1},
+  {q:"The number of wave cycles per second is the ___.", opts:["period","wavelength","frequency","speed"], ans:2},
+  {q:"The distance between two adjacent crests is the ___.", opts:["amplitude","wavelength","period","frequency"], ans:1},
+  {q:"When two or more waves move through a medium simultaneously, ___ occurs.", opts:["refraction","reflection","interference","diffraction"], ans:2},
+  {q:"The point of greatest displacement during constructive interference is the ___.", opts:["node","antinode","crest","amplitude"], ans:1},
+  {q:"The bending of waves at the boundary of two media is called ___.", opts:["reflection","interference","diffraction","refraction"], ans:3},
+  {q:"___ states that force on a spring is proportional to its displacement.", opts:["Pascal's Law","Newton's Law","Hooke's Law","Charles's Law"], ans:2},
+  {q:"Natural processes tend to move toward greater ___.", opts:["order","temperature","entropy","pressure"], ans:2},
+  {q:"Heat transfer through fluid motion is called ___.", opts:["conduction","radiation","convection","entropy"], ans:2},
+  {q:"The SI unit of pressure is the ___.", opts:["Newton","Joule","Watt","Pascal"], ans:3},
+];
+
+const PROB_DATA = [
+  {title:"Problem 1 – Wavelength of Sound",body:"Sound travels at 340 m/s in air. What is the wavelength of a sound wave with a frequency of 170 Hz?",law:"Wave Equation",formula:"v = f × λ  →  λ = v ÷ f",formulaHTML:'<span class="slot" id="p0-s0" data-slot="0">v</span> <span class="op">=</span> <span class="slot" id="p0-s1" data-slot="1">f</span> <span class="op">× λ  →  λ =</span> <span class="slot" id="p0-s2" data-slot="2">v</span> <span class="op">÷</span> <span class="slot" id="p0-s3" data-slot="3">f</span>',givens:[{label:"v = 340 m/s",val:"340"},{label:"f = 170 Hz",val:"170"}],slots:[{label:"v",correct:"340"},{label:"f",correct:"170"},{label:"v",correct:"340"},{label:"f",correct:"170"}],steps:"λ = v ÷ f = 340 ÷ 170 = 2.0 m",opts:["A) 0.5 m","B) 1.0 m","C) 2.0 m","D) 4.0 m"],ans:2},
+  {title:"Problem 2 – Spring Constant",body:"A spring is stretched 20 cm (0.20 m) by a force of 80 N. What is the spring constant?",law:"Hooke's Law",formula:"F = k × x  →  k = F ÷ x",formulaHTML:'<span class="slot" id="p1-s0" data-slot="0">F</span> <span class="op">=</span> k <span class="op">×</span> <span class="slot" id="p1-s1" data-slot="1">x</span> <span class="op"> →  k =</span> <span class="slot" id="p1-s2" data-slot="2">F</span> <span class="op">÷</span> <span class="slot" id="p1-s3" data-slot="3">x</span>',givens:[{label:"F = 80 N",val:"80"},{label:"x = 0.20 m",val:"0.20"}],slots:[{label:"F",correct:"80"},{label:"x",correct:"0.20"},{label:"F",correct:"80"},{label:"x",correct:"0.20"}],steps:"k = F ÷ x = 80 ÷ 0.20 = 400 N/m",opts:["A) 16 N/m","B) 160 N/m","C) 400 N/m","D) 800 N/m"],ans:2},
+  {title:"Problem 3 – Thermal Energy (Water)",body:"How much thermal energy is needed to heat 500 g (0.5 kg) of water from 20°C to 80°C? (c = 4180 J/kg·K)",law:"Specific Heat Formula",formula:"Q = m × c × ΔT",formulaHTML:'Q <span class="op">=</span> <span class="slot" id="p2-s0" data-slot="0">m</span> <span class="op">×</span> <span class="slot" id="p2-s1" data-slot="1">c</span> <span class="op">×</span> <span class="slot" id="p2-s2" data-slot="2">ΔT</span>',givens:[{label:"m = 0.5 kg",val:"0.5"},{label:"c = 4180 J/kg·K",val:"4180"},{label:"ΔT = 60 K",val:"60"}],slots:[{label:"m",correct:"0.5"},{label:"c",correct:"4180"},{label:"ΔT",correct:"60"}],steps:"Q = 0.5 × 4180 × 60 = 125,400 J ≈ 1.25×10⁵ J",opts:["A) 12,540 J","B) 62,700 J","C) 125,400 J","D) 250,800 J"],ans:2},
+  {title:"Problem 4 – Wave Frequency",body:"A wave travels at 3.0 m/s with a wavelength of 0.5 m. What is its frequency?",law:"Wave Equation",formula:"v = f × λ  →  f = v ÷ λ",formulaHTML:'<span class="slot" id="p3-s0" data-slot="0">v</span> <span class="op">= f ×</span> <span class="slot" id="p3-s1" data-slot="1">λ</span> <span class="op"> →  f =</span> <span class="slot" id="p3-s2" data-slot="2">v</span> <span class="op">÷</span> <span class="slot" id="p3-s3" data-slot="3">λ</span>',givens:[{label:"v = 3.0 m/s",val:"3.0"},{label:"λ = 0.5 m",val:"0.5"}],slots:[{label:"v",correct:"3.0"},{label:"λ",correct:"0.5"},{label:"v",correct:"3.0"},{label:"λ",correct:"0.5"}],steps:"f = v ÷ λ = 3.0 ÷ 0.5 = 6.0 Hz",opts:["A) 1.5 Hz","B) 3.0 Hz","C) 6.0 Hz","D) 12.0 Hz"],ans:2},
+  {title:"Problem 5 – Spring Potential Energy",body:"A spring with k = 200 N/m is stretched 10 cm (0.10 m). How much energy is stored?",law:"Elastic Potential Energy",formula:"PE = ½ × k × x²",formulaHTML:'PE <span class="op">=</span> ½ <span class="op">×</span> <span class="slot" id="p4-s0" data-slot="0">k</span> <span class="op">×</span> <span class="slot" id="p4-s1" data-slot="1">x</span><span class="op">²</span>',givens:[{label:"k = 200 N/m",val:"200"},{label:"x = 0.10 m",val:"0.10"}],slots:[{label:"k",correct:"200"},{label:"x",correct:"0.10"}],steps:"PE = ½ × 200 × (0.10)² = 100 × 0.01 = 1.0 J",opts:["A) 0.1 J","B) 0.5 J","C) 1.0 J","D) 2.0 J"],ans:2},
+  {title:"Problem 6 – Pendulum Period",body:"A pendulum has a length of 2.45 m. What is its period? (g = 9.8 m/s²)",law:"Pendulum Period Formula",formula:"T = 2π √(L ÷ g)",formulaHTML:'T <span class="op">=</span> 2π √(<span class="slot" id="p5-s0" data-slot="0">L</span> <span class="op">÷</span> <span class="slot" id="p5-s1" data-slot="1">g</span>)',givens:[{label:"L = 2.45 m",val:"2.45"},{label:"g = 9.8 m/s²",val:"9.8"}],slots:[{label:"L",correct:"2.45"},{label:"g",correct:"9.8"}],steps:"T = 2π √(2.45 ÷ 9.8) = 2π × 0.5 ≈ 3.1 s",opts:["A) 1.57 s","B) 2.0 s","C) 3.1 s","D) 6.3 s"],ans:2},
+  {title:"Problem 7 – Water Pressure",body:"What is the water pressure at depth 50 m? (ρ = 1000 kg/m³, g = 9.8 m/s²)",law:"Fluid Pressure Formula",formula:"P = ρ × g × h",formulaHTML:'P <span class="op">=</span> <span class="slot" id="p6-s0" data-slot="0">ρ</span> <span class="op">×</span> <span class="slot" id="p6-s1" data-slot="1">g</span> <span class="op">×</span> <span class="slot" id="p6-s2" data-slot="2">h</span>',givens:[{label:"ρ = 1000 kg/m³",val:"1000"},{label:"g = 9.8 m/s²",val:"9.8"},{label:"h = 50 m",val:"50"}],slots:[{label:"ρ",correct:"1000"},{label:"g",correct:"9.8"},{label:"h",correct:"50"}],steps:"P = 1000 × 9.8 × 50 = 490,000 Pa = 490 kPa",opts:["A) 49 kPa","B) 245 kPa","C) 490 kPa","D) 980 kPa"],ans:2},
+  {title:"Problem 8 – Hydraulic Piston",body:"A hydraulic system: small piston r₁ = 2 cm, large piston r₂ = 10 cm. Force on small piston = 100 N. What force does the large piston exert?",law:"Pascal's Principle",formula:"F₂ = F₁ × (r₂ ÷ r₁)²",formulaHTML:'F₂ <span class="op">=</span> <span class="slot" id="p7-s0" data-slot="0">F₁</span> <span class="op">×</span> (<span class="slot" id="p7-s1" data-slot="1">r₂</span> <span class="op">÷</span> <span class="slot" id="p7-s2" data-slot="2">r₁</span>)²',givens:[{label:"F₁ = 100 N",val:"100"},{label:"r₂ = 10 cm",val:"10"},{label:"r₁ = 2 cm",val:"2"}],slots:[{label:"F₁",correct:"100"},{label:"r₂",correct:"10"},{label:"r₁",correct:"2"}],steps:"F₂ = 100 × (10÷2)² = 100 × 25 = 2500 N",opts:["A) 500 N","B) 1000 N","C) 2000 N","D) 2500 N"],ans:3},
+  {title:"Problem 9 – Wavelength in Water",body:"Sound: f = 250 Hz in air. What is its wavelength in water (v_water = 1482 m/s)? Frequency stays the same.",law:"Wave Equation (new medium)",formula:"λ = v_water ÷ f",formulaHTML:'λ <span class="op">=</span> <span class="slot" id="p8-s0" data-slot="0">v_water</span> <span class="op">÷</span> <span class="slot" id="p8-s1" data-slot="1">f</span>',givens:[{label:"v_water = 1482 m/s",val:"1482"},{label:"f = 250 Hz",val:"250"}],slots:[{label:"v_water",correct:"1482"},{label:"f",correct:"250"}],steps:"λ = 1482 ÷ 250 = 5.93 m ≈ 5.9 m",opts:["A) 1.36 m","B) 2.72 m","C) 5.9 m","D) 11.8 m"],ans:2},
+  {title:"Problem 10 – Spring Energy",body:"How much energy is stored in a spring with k = 400 N/m stretched 0.15 m?",law:"Elastic Potential Energy",formula:"PE = ½ × k × x²",formulaHTML:'PE <span class="op">=</span> ½ <span class="op">×</span> <span class="slot" id="p9-s0" data-slot="0">k</span> <span class="op">×</span> <span class="slot" id="p9-s1" data-slot="1">x</span><span class="op">²</span>',givens:[{label:"k = 400 N/m",val:"400"},{label:"x = 0.15 m",val:"0.15"}],slots:[{label:"k",correct:"400"},{label:"x",correct:"0.15"}],steps:"PE = ½ × 400 × (0.15)² = 200 × 0.0225 = 4.5 J",opts:["A) 0.45 J","B) 1.5 J","C) 4.5 J","D) 9.0 J"],ans:2},
+];
+
+const TERM_DATA = [
+  {def:"Motion that repeats in a regular cycle.", opts:["Oscillation","Periodic motion","Refraction","Entropy"], ans:1},
+  {def:"The maximum displacement of a wave from its rest position.", opts:["Wavelength","Frequency","Amplitude","Period"], ans:2},
+  {def:"A wave in which particle motion is perpendicular to wave direction.", opts:["Longitudinal wave","Standing wave","Transverse wave","Surface wave"], ans:2},
+  {def:"The transfer of thermal energy between objects at different temperatures.", opts:["Convection","Conduction","Heat / thermal energy transfer","Radiation"], ans:2},
+  {def:"The upward force exerted on a submerged object by a fluid.", opts:["Pressure","Surface tension","Pascal's force","Buoyancy / buoyant force"], ans:3},
+  {def:"A wave that appears to stand still due to interference of two opposing waves.", opts:["Transverse wave","Standing wave","Longitudinal wave","Resonance wave"], ans:1},
+  {def:"The energy needed to raise 1 kg of a substance by 1 K.", opts:["Thermal energy","Heat capacity","Specific heat capacity","Latent heat"], ans:2},
+  {def:"The state of matter with no definite shape but a definite volume.", opts:["Solid","Liquid","Gas","Plasma"], ans:1},
+  {def:"A force that returns a displaced object to its equilibrium position.", opts:["Buoyant force","Applied force","Restoring force","Normal force"], ans:2},
+  {def:"The measure of disorder or randomness in a system.", opts:["Temperature","Energy","Entropy","Pressure"], ans:2},
+];
+
+const OPEN_DATA = [
+  {q:"Why does sound travel faster in solids than in gases?",opts:["A) Solids are heavier, so they push sound faster.","B) Particles in solids are closer together; compression waves transfer energy more easily from particle to particle, so speed increases.","C) Sound needs air to travel, so solids reflect it faster.","D) Solids have higher temperatures which increase sound speed."],ans:1},
+  {q:"What is the difference between constructive and destructive interference?",opts:["A) Constructive: waves slow down. Destructive: waves speed up.","B) Constructive: waves change frequency. Destructive: waves change wavelength.","C) Constructive: two waves add together, amplitude increases (antinodes). Destructive: waves cancel, amplitude decreases or becomes zero (nodes).","D) Constructive: only occurs in solids. Destructive: only occurs in gases."],ans:2},
+  {q:"Explain how a hydraulic lift works using Pascal's principle.",opts:["A) The large piston creates pressure that pushes the small piston.","B) Pressure applied to a small piston is transmitted undiminished throughout the fluid, producing a larger force on a larger piston (F₂ = F₁ × A₂/A₁).","C) The fluid changes density to push objects upward.","D) Heat energy in the fluid converts to mechanical force on the piston."],ans:1},
+  {q:"Why does a submarine use Archimedes' principle to move up and down in water?",opts:["A) The submarine uses propellers pointing up and down.","B) The submarine changes its mass by adding or removing crew members.","C) The submarine pumps air and water into/out of chambers, changing its total volume (and thus the weight of water displaced), allowing it to control its buoyant force.","D) The submarine heats or cools the water around it to change density."],ans:2},
+  {q:"What happens to room temperature if a window air conditioner is placed on the floor and turned on?",opts:["A) Temperature drops because the AC removes heat from the room.","B) Temperature stays the same because the AC is balanced.","C) Temperature rises. The AC removes heat from air but releases it back through coils in the same room, plus friction from the motor adds more heat — no net cooling without an external heat sink.","D) Temperature drops briefly, then returns to normal."],ans:2},
+  {q:"What is simple harmonic motion (SHM)? Give two examples.",opts:["A) Motion in a circle with constant speed. Examples: a satellite, a car wheel.","B) SHM occurs when the restoring force is proportional to displacement. Examples: a mass on a spring, a simple pendulum.","C) Any repetitive motion caused by friction. Examples: a bouncing ball, a rolling car.","D) Motion that only occurs in the absence of gravity. Examples: an astronaut floating, a satellite orbiting."],ans:1},
+  {q:"Explain the 'lake effect' on local climate. What property of water causes it?",opts:["A) Lakes reflect sunlight, cooling the surrounding land in summer.","B) Water evaporates in summer, releasing cold air in winter.","C) Water has high specific heat, so it heats and cools much more slowly than land. In summer, lake water stays cooler; in winter, it stays warmer — moderating local temperatures.","D) Lakes absorb CO₂, which changes local pressure and temperature."],ans:2},
+  {q:"Describe the difference between a transverse wave and a longitudinal wave. Which type is sound?",opts:["A) Transverse: particle motion is parallel to wave direction (e.g., sound). Longitudinal: particle motion is perpendicular (e.g., light). Sound is transverse.","B) Transverse: particle motion is perpendicular to wave direction (e.g., light, water waves). Longitudinal: particle motion is parallel (e.g., sound). Sound is a longitudinal wave.","C) Both types have the same particle motion; they differ only in speed.","D) Transverse waves require a medium; longitudinal waves do not."],ans:1},
+  {q:"What is entropy? How does the second law of thermodynamics relate to natural processes?",opts:["A) Entropy is the total energy of a system. The second law says energy is always conserved.","B) Entropy is temperature. The second law says heat flows from cold to hot.","C) Entropy is the measure of disorder in a system. The second law states that natural processes proceed in the direction that increases total entropy of the universe.","D) Entropy is the speed of molecules. The second law says molecules always slow down."],ans:2},
+  {q:"A car brakes to a stop. Where does the kinetic energy go? Can it be recovered?",opts:["A) Kinetic energy is stored in the brakes as elastic energy and can be fully recovered.","B) Kinetic energy converts to sound energy only.","C) Kinetic energy is converted to thermal energy through friction in the brakes, dissipating as heat into the air. It cannot easily be recovered unless a heat pump/regenerative braking is used.","D) Kinetic energy disappears due to Newton's third law of motion."],ans:2},
+];
+
+const scores=[0,0,0,0,0,0];
+const totals=[20,15,10,10,10,10];
+let draggingChip=null,activeChip=null;
+
+// ── CONFETTI burst ──
+function burst(x,y){
+  const colors=['#6c63ff','#ec4899','#f97316','#10b981','#0ea5e9','#f59e0b'];
+  const el=document.createElement('div');
+  el.className='burst';el.style.left=x+'px';el.style.top=y+'px';
+  for(let i=0;i<10;i++){
+    const s=document.createElement('span');
+    const angle=Math.random()*360,dist=40+Math.random()*60;
+    const tx=Math.cos(angle*Math.PI/180)*dist,ty=Math.sin(angle*Math.PI/180)*dist;
+    s.style.cssText=`background:${colors[i%colors.length]};--tx:${tx}px;--ty:${ty}px;animation-duration:${.5+Math.random()*.4}s`;
+    el.appendChild(s);
+  }
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),1000);
+}
+
+// ── CARD BUILDER ──
+function mkCard(idx,secIdx,qtext,opts,ansIdx){
+  const div=document.createElement('div');
+  div.className='q-card';div.id=`card-${secIdx}-${idx}`;
+  let html=`<div class="q-num">Question ${idx+1}</div>`;
+  html+=`<div class="q-text">${qtext}</div><div class="opts" id="opts-${secIdx}-${idx}">`;
+  opts.forEach((o,i)=>{
+    html+=`<button class="opt" onclick="answer(event,${secIdx},${idx},${i},${ansIdx})" id="opt-${secIdx}-${idx}-${i}">
+      <span class="let">${String.fromCharCode(65+i)}</span>${o}
+    </button>`;
+  });
+  html+=`</div><div class="feedback" id="fb-${secIdx}-${idx}"></div>
+  <div class="next-wrap"><button class="btn-next" id="nb-${secIdx}-${idx}" onclick="this.style.display='none'">Next ›</button></div>`;
+  div.innerHTML=html;return div;
+}
+
+function answer(evt,secIdx,qIdx,chosen,correct){
+  const opts=document.querySelectorAll(`#opts-${secIdx}-${qIdx} .opt`);
+  opts.forEach(o=>o.disabled=true);
+  opts[correct].classList.add('correct');
+  const fb=document.getElementById(`fb-${secIdx}-${qIdx}`);
+  if(chosen===correct){
+    fb.className='feedback correct';
+    fb.innerHTML='🎉 Correct! Well done!';
+    scores[secIdx]++;
+    const sv=document.getElementById(`s${secIdx}-score`);
+    sv.textContent=scores[secIdx];
+    sv.classList.remove('score-pop');void sv.offsetWidth;sv.classList.add('score-pop');
+    burst(evt.clientX,evt.clientY);
+  } else {
+    opts[chosen].classList.add('wrong');
+    fb.className='feedback wrong';
+    let msg='❌ Not quite! The correct answer is highlighted in green.';
+    if(secIdx===1&&TF_DATA[qIdx]&&TF_DATA[qIdx].explain) msg+=` 💡 ${TF_DATA[qIdx].explain}`;
+    fb.innerHTML=msg;
+  }
+  updateOverall();
+  document.getElementById(`nb-${secIdx}-${qIdx}`).classList.add('show');
+}
+
+function buildMCQ(){const c=document.getElementById('mcq-container');MCQ_DATA.forEach((d,i)=>c.appendChild(mkCard(i,0,d.q,d.opts,d.ans)));}
+function buildTF(){const c=document.getElementById('tf-container');TF_DATA.forEach((d,i)=>c.appendChild(mkCard(i,1,d.q,['True','False'],d.ans?0:1)));}
+function buildFill(){const c=document.getElementById('fill-container');FILL_DATA.forEach((d,i)=>c.appendChild(mkCard(i,2,d.q,d.opts,d.ans)));}
+function buildTerms(){const c=document.getElementById('term-container');TERM_DATA.forEach((d,i)=>c.appendChild(mkCard(i,4,d.def,d.opts,d.ans)));}
+function buildOpen(){const c=document.getElementById('open-container');OPEN_DATA.forEach((d,i)=>c.appendChild(mkCard(i,5,d.q,d.opts,d.ans)));}
+
+function buildProblems(){
+  const c=document.getElementById('prob-container');
+  PROB_DATA.forEach((p,pi)=>{
+    const div=document.createElement('div');div.className='problem-card';div.id=`pcard-${pi}`;
+    let chips='<div class="givens-row" id="chips-'+pi+'">';
+    p.givens.forEach((g,gi)=>{chips+=`<div class="given-chip" id="chip-${pi}-${gi}" draggable="true" ondragstart="dragStart(event,'${g.val}','chip-${pi}-${gi}')" onclick="chipClick(event,'${g.val}','chip-${pi}-${gi}',${pi})">${g.label}</div>`;});
+    chips+='</div>';
+    let popts='<div class="prob-opts">';
+    p.opts.forEach((o,oi)=>{popts+=`<button class="prob-opt" id="popt-${pi}-${oi}" onclick="probAnswer(event,${pi},${oi},${p.ans})"><span class="p-let">${String.fromCharCode(65+oi)}</span>${o.replace(/^[ABCD]\)/,'').trim()}</button>`;});
+    popts+='</div>';
+    div.innerHTML=`
+      <div class="q-num prob-num">Problem ${pi+1}</div>
+      <div class="prob-title">${p.title}</div>
+      <div class="prob-body">${p.body}</div>
+      <div class="formula-box">
+        <div class="formula-label">🔑 Formula / Law: ${p.law}</div>
+        <div class="formula-display" id="fdisp-${pi}">${p.formulaHTML}</div>
+      </div>
+      <div class="drag-hint">👆 <strong>Drag</strong> (or tap on mobile: tap chip → tap slot) the given values into the formula slots above</div>
+      ${chips}
+      <div class="calc-steps" id="steps-${pi}"><div class="calc-label">📊 Full Calculation</div>${p.steps}</div>
+      <div style="font-size:13px;color:var(--muted);font-weight:700;margin-bottom:9px;margin-top:4px;">Now choose the correct answer:</div>
+      ${popts}
+      <div class="feedback" id="pfb-${pi}"></div>`;
+    c.appendChild(div);
+    setTimeout(()=>{
+      p.slots.forEach((_,si)=>{
+        const sl=document.getElementById(`p${pi}-s${si}`);
+        if(!sl)return;
+        sl.ondragover=e=>{e.preventDefault();sl.classList.add('drag-over');};
+        sl.ondragleave=()=>sl.classList.remove('drag-over');
+        sl.ondrop=e=>{e.preventDefault();dropOnSlot(sl,pi,si);};
+        sl.onclick=()=>slotClickReceive(sl,pi,si);
+      });
+    },60);
+  });
+}
+
+function chipClick(e,val,chipId,pi){
+  if(activeChip&&activeChip.chipId===chipId){activeChip=null;document.querySelectorAll('.given-chip').forEach(c=>c.style.outline='');return;}
+  document.querySelectorAll('.given-chip').forEach(c=>c.style.outline='');
+  activeChip={val,chipId,pi};
+  document.getElementById(chipId).style.outline='3px solid #f97316';
+}
+function slotClickReceive(sl,pi,si){
+  if(!activeChip||activeChip.pi!==pi)return;
+  fillSlot(sl,pi,si,activeChip.val);activeChip=null;
+  document.querySelectorAll('.given-chip').forEach(c=>c.style.outline='');
+}
+function dragStart(e,val,chipId){
+  draggingChip={val,chipId};e.dataTransfer.setData('text/plain',val);
+  document.getElementById(chipId).classList.add('dragging');
+}
+function dropOnSlot(sl,pi,si){if(!draggingChip)return;fillSlot(sl,pi,si,draggingChip.val);draggingChip=null;}
+function fillSlot(sl,pi,si,val){
+  sl.classList.remove('drag-over');sl.textContent=val;sl.classList.add('filled');
+  const ok=PROB_DATA[pi].slots[si].correct;
+  if(val===ok){sl.style.borderColor='#10b981';sl.style.color='#059669';sl.style.background='#ecfdf5';}
+  else{sl.classList.add('wrong-fill');sl.style.borderColor='#ef4444';sl.style.color='#dc2626';sl.style.background='#fff5f5';}
+  const all=document.querySelectorAll(`#fdisp-${pi} .slot`);
+  if([...all].every(s=>s.classList.contains('filled'))) document.getElementById(`steps-${pi}`).classList.add('show');
+}
+
+function probAnswer(evt,pi,chosen,correct){
+  const opts=document.querySelectorAll(`#pcard-${pi} .prob-opt`);
+  opts.forEach(o=>o.disabled=true);opts[correct].classList.add('correct');
+  const fb=document.getElementById(`pfb-${pi}`);
+  document.getElementById(`steps-${pi}`).classList.add('show');
+  if(chosen===correct){
+    fb.className='feedback correct';fb.innerHTML='🎉 Correct! '+PROB_DATA[pi].steps;
+    scores[3]++;
+    const sv=document.getElementById('s3-score');sv.textContent=scores[3];
+    sv.classList.remove('score-pop');void sv.offsetWidth;sv.classList.add('score-pop');
+    burst(evt.clientX,evt.clientY);
+  } else {
+    opts[chosen].classList.add('wrong');
+    fb.className='feedback wrong';fb.innerHTML='❌ Incorrect. Solution: '+PROB_DATA[pi].steps;
+  }
+  updateOverall();
+}
+
+function switchTab(i){
+  document.querySelectorAll('.section-panel').forEach((p,j)=>p.classList.toggle('active',j===i));
+  document.querySelectorAll('.tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function updateOverall(){
+  const total=scores.reduce((a,b)=>a+b,0);
+  const poss=totals.reduce((a,b)=>a+b,0);
+  const pct=Math.round(total/poss*100);
+  document.getElementById('ob-fill').style.width=pct+'%';
+  document.getElementById('ob-val').textContent=total+' / '+poss;
+  scores.forEach((s,i)=>{
+    const b=document.getElementById('b'+i);
+    b.textContent=s+'/'+totals[i];
+    if(s===totals[i]) document.getElementById('tab'+i).classList.add('done');
+  });
+}
+
+buildMCQ();buildTF();buildFill();buildProblems();buildTerms();buildOpen();
+document.addEventListener('dragend',()=>document.querySelectorAll('.given-chip').forEach(c=>c.classList.remove('dragging')));
+</script>
+</body>
+</html>
